@@ -14,7 +14,8 @@ from dotenv import load_dotenv
 
 from google_sheet import (
     add_expense_to_sheet,
-    delete_expense_from_sheet
+    delete_expense_from_sheet,
+    get_all_expenses
 )
 from pathlib import Path
 
@@ -222,7 +223,7 @@ async def add_expense(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def statistics(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
-    expenses = load_expenses()
+    expenses = get_all_expenses()
 
 
     if not expenses:
@@ -274,7 +275,7 @@ async def statistics(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def month_statistics(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
-    expenses = load_expenses()
+    expenses = get_all_expenses()
 
     now = datetime.now()
 
@@ -336,7 +337,7 @@ async def month_statistics(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def last_expenses(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
-    expenses = load_expenses()
+    expenses = get_all_expenses()
 
 
     if not expenses:

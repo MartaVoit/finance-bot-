@@ -1,9 +1,15 @@
 import os
 import json
 import gspread
+
 from datetime import datetime
 from google.oauth2.service_account import Credentials
 
+
+
+# =========================
+# Підключення до Google Sheets
+# =========================
 
 def get_sheet():
 
@@ -13,9 +19,9 @@ def get_sheet():
     ]
 
     credentials = Credentials.from_service_account_info(
-    json.loads(os.getenv("GOOGLE_CREDENTIALS")),
-    scopes=scopes
-   )
+        json.loads(os.getenv("GOOGLE_CREDENTIALS")),
+        scopes=scopes
+    )
 
     client = gspread.authorize(credentials)
 
@@ -26,6 +32,10 @@ def get_sheet():
     return sheet
 
 
+
+# =========================
+# Додавання витрати
+# =========================
 
 def add_expense_to_sheet(expense):
 
@@ -50,7 +60,7 @@ def add_expense_to_sheet(expense):
 
 
 # =========================
-# Видалення з Google Sheets
+# Видалення витрати
 # =========================
 
 def delete_expense_from_sheet(expense_id):
@@ -92,3 +102,63 @@ def delete_expense_from_sheet(expense_id):
     )
 
     return False
+
+
+
+# =========================
+# Отримання всіх витрат
+# =========================
+
+def get_all_expenses():
+
+    sheet = get_sheet()
+
+    rows = sheet.get_all_values()
+
+    expenses = []
+
+
+    # пропускаємо заголовок
+    for row in rows[1:]:
+
+        if len(row) < 5:
+            continue
+
+
+        try:
+
+            expense = {
+
+                "id": int(row[0]),
+
+                "date": datetime.strptime(
+                    row[1],
+                    "%d.%m.%Y"
+                ).strftime("%Y-%m-%d"),
+
+                "category": row[2],
+
+                "amount": float(
+                    str(row[3])
+                    .replace(",", ".")
+                    .replace("\xa0", "")
+                ),
+
+                "comment": row[4]
+
+            }
+
+
+            expenses.append(expense)
+
+
+        except Exception as e:
+
+            print(
+                "Помилка читання рядка Google Sheets:",
+                row,
+                e
+            )
+
+
+    return expenses
